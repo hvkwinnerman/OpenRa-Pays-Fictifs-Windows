@@ -1,0 +1,396 @@
+# =====================================================================
+# AUSTRALOUIS — marine
+# Les navires alliés classiques (chantier naval allié), plus :
+#   - L-0U15 : destroyer faible, mais sonar à très grande portée ;
+#   - au chantier naval avancé : sous-marin ICBM (carte WW3) et
+#     Mothership, qui fait sortir des îles de l'océan.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Chantier naval avancé : centre technique requis, 3 au maximum.
+# Seul à produire le sous-marin ICBM et le Mothership ; porte le
+# pouvoir « Radar blink ».
+# ---------------------------------------------------------------------
+CHANTIER.AVANCE:
+	Inherits: SYRD
+	RenderSprites:
+		Image: chantier.avance
+	Buildable:
+		BuildPaletteOrder: 135
+		BuildLimit: 3
+		Prerequisites: atek, ~structures.australouis, ~techlevel.high
+		Description: Chantier naval avancé. 3 au maximum.\nProduit et répare tous les navires, dont le sous-marin ICBM\net le Mothership.\nPouvoirs : Radar blink, Engineered Tsunami.
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: Chantier naval avancé
+	Production:
+		Produces: Ship, Boat, NavalAvance
+	# Les sorties héritées de SYRD n'acceptent que Ship et Boat : sans
+	# NavalAvance, l'ICBM et le Mothership restaient bloqués sur « Ready ».
+	Exit@1:
+		ProductionTypes: Ship, Boat, NavalAvance
+	Exit@2:
+		ProductionTypes: Ship, Boat, NavalAvance
+	Exit@3:
+		ProductionTypes: Ship, Boat, NavalAvance
+	Exit@4:
+		ProductionTypes: Ship, Boat, NavalAvance
+	ProvidesPrerequisite@buildingname:
+		Prerequisite: chantier.avance
+	SupportPowerChargeBar:
+	# Radar blink : 1 minute de vision autour de tous les sous-marins de
+	# la carte ; les sous-marins ennemis sont révélés.
+	SubmarineVisionPower@RADARBLINK:
+		OrderName: AustralouisRadarBlink
+		IconImage: australouis-powers
+		Icon: radarblink
+		ChargeInterval: 7500
+		Name: Radar blink
+		Description: Pendant 1 minute, vous voyez ce que voit chaque\nsous-marin de la carte (8 cases autour de lui), y compris\nceux de l'ennemi, et les sous-marins ennemis sont révélés\n(visibles et attaquables).
+		Duration: 1500
+		Range: 8c0
+		RevealCondition: sonar
+		LaunchSound: sonpulse.aud
+		EndChargeTextNotification: Radar blink prêt.
+		SupportPowerPaletteOrder: 20
+	# Engineered Tsunami : une vague venue du large balaie 10 × 8 cases de
+	# côte dans le sens choisi (clic sur la côte, glisser pour la direction).
+	# Impact 10 s après le lancement ; tous les joueurs sont prévenus, sans
+	# savoir où. Frappe tout le monde, y compris le lanceur.
+	TsunamiPower@TSUNAMI:
+		OrderName: AustralouisTsunami
+		IconImage: australouis-powers
+		Icon: tsunami
+		ChargeInterval: 7500
+		Name: Engineered Tsunami
+		Description: Une vague géante venue du large balaie la côte visée\n(10 cases de large, 8 dans les terres), 10 secondes après\nle lancement. Cliquez sur une côte puis glissez pour choisir\nle sens de la vague (de la mer vers la terre).\nTrès gros dégâts à l'infanterie et aux bâtiments légers,\ngros dégâts aux véhicules et bâtiments lourds, surtout près\ndu rivage. Arrache les arbres, détruit les murs, emporte\nle minerai. Sans effet sur l'aviation en vol ; presque rien\naux navires. Frappe aussi vos propres unités !
+		Cursor: nuke
+		Width: 10
+		Depth: 8
+		Offshore: 12
+		ImpactDelay: 250
+		ImpactSound: splash9.aud
+		LaunchSound: buzzy1.aud
+		IncomingSound: buzzy1.aud
+		LaunchTextNotification: Tsunami lancé : impact dans 10 secondes.
+		IncomingTextNotification: Alerte : tsunami détecté ! Impact sur une côte dans 10 secondes.
+		NotCoastTextNotification: Le tsunami doit venir de la mer : visez une côte et tirez la flèche vers la terre.
+		EndChargeTextNotification: Engineered Tsunami prêt.
+		SupportPowerPaletteOrder: 21
+
+# ---------------------------------------------------------------------
+# L-0U15 : destroyer faible, sonar à très grande portée (18 cases).
+# ---------------------------------------------------------------------
+L0U15:
+	Inherits: DD
+	RenderSprites:
+		Image: l0u15
+	Buildable:
+		BuildPaletteOrder: 15
+		Prerequisites: ~ships.australouis, dome, ~techlevel.medium
+		Description: Destroyer léger au sonar à très longue portée :\ndétecte tous les sous-marins à 18 cases autour de lui.\nArmement et blindage faibles : à protéger.\n  Fort contre : sous-marins (en les révélant à la flotte)\n  Faible contre : navires, aviation
+	Selectable:
+		Class: l0u15
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: L-0U15
+	Health:
+		HP: 25000
+	# pivot et bout du canon de la tourelle du modèle 3D (tools/modeles/australouis.py)
+	Turreted:
+		Offset: 408,0,102
+	Armament@PRIMARY:
+		Weapon: L0U15Canon
+		LocalOffset: 230,0,40
+	-Armament@SECONDARY:
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 18c0
+	RevealsShroud:
+		MinRange: 7c0
+		Range: 9c0
+
+# ---------------------------------------------------------------------
+# Sous-marin ICBM (carte WW3, Ukraine) : missiles V3 à très longue
+# portée contre les cibles terrestres. Plonge et devient invisible.
+# ---------------------------------------------------------------------
+SOUSMARIN.ICBM:
+	Inherits: ^Submarine
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	RenderSprites:
+		Image: sousmarin.icbm
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: NavalAvance
+		BuildPaletteOrder: 60
+		Prerequisites: ~chantier.avance, ~techlevel.high
+		Description: Sous-marin lance-missiles. Missiles V3 à 24 cases\ncontre les cibles terrestres (portée minimale 6 cases).\nInvisible en plongée. Vétéran d'élite : 2 missiles par salve.\n  Fort contre : infanterie, bâtiments\n  Faible contre : navires, aviation anti-sous-marine
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: Sous-marin ICBM
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 45000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 10
+		Speed: 42
+	RevealsShroud:
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Cloak:
+		CloakDelay: 120
+	Armament@PRIMARY:
+		Weapon: SousMarinV3
+		LocalOffset: 450,151,0
+		FireDelay: 5
+	Armament@SECONDARY:
+		Weapon: SousMarinV3
+		LocalOffset: -150,151,0
+		FireDelay: 30
+		RequiresCondition: rank-elite
+	AttackFrontal:
+		TargetFrozenActors: True
+		ForceFireIgnoresActors: True
+		FacingTolerance: 0
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: ReturnFire
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 4c0
+	RenderDetectionCircle:
+	Selectable:
+		DecorationBounds: 1877, 1877
+	Explodes:
+		Weapon: UnitExplodeSubmarine
+		EmptyWeapon: UnitExplodeSubmarine
+
+# ---------------------------------------------------------------------
+# MOTHERSHIP : immense, presque sans armes, très blindé. Touche de
+# déploiement (F) : fait sortir une île de 8×8 cases à côté de lui en
+# 2 min 50. Il doit rester immobile jusqu'au bout.
+# ---------------------------------------------------------------------
+MOTHERSHIP:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	RenderSprites:
+		Image: mothership
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: NavalAvance
+		BuildPaletteOrder: 70
+		BuildLimit: 2
+		Prerequisites: ~chantier.avance, ~techlevel.high
+		Description: Navire-mère géant, très blindé, presque sans armes.\nDéploiement (F) : fait sortir de l'océan une île de 8×8 cases\nà côté de lui (2 min 50, sans bouger). Un chantier de\nconstruction (MCV), débarqué par un transport, peut\nensuite y bâtir une base. 2 au maximum.\n  Faible contre : sous-marins, navires, aviation
+	Selectable:
+		Class: mothership
+		Bounds: 3072, 3072
+		DecorationBounds: 3072, 3072
+	Valued:
+		Cost: 3500
+	Tooltip:
+		Name: Mothership
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 200000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Armament:
+		Weapon: MothershipAA
+		LocalOffset: 0,0,300
+	AttackTurreted:
+	Turreted:
+		TurnSpeed: 40
+	WithFacingSpriteBody:
+	RaisesIsland:
+		Size: 8
+		Duration: 4250
+		IslandActor: ile
+		MarkerActor: ile.emergence
+		FinishedTextNotification: Une nouvelle île est sortie de l'océan.
+		NoRoomTextNotification: Pas assez de place : il faut 8×8 cases d'eau libre à côté du Mothership.
+		CancelledTextNotification: Le Mothership a bougé : l'île retourne sous les flots.
+	Mobile:
+		TurnSpeed: 8
+		Speed: 36
+
+# Île : décor posé sur les cases rendues à la terre (plage autour,
+# terrain dégagé au centre). Appartient au joueur neutre.
+ILE:
+	RenderSprites:
+		Image: ile
+	WithSpriteBody:
+	BodyOrientation:
+		QuantizedFacings: 1
+	Immobile:
+		OccupiesSpace: false
+	HiddenUnderShroud:
+		Type: CenterPosition
+	MapEditorData:
+		Categories: Decoration
+
+# Remous pendant l'émergence de l'île.
+ILE.EMERGENCE:
+	RenderSprites:
+		Image: ile.emergence
+	WithSpriteBody:
+	BodyOrientation:
+		QuantizedFacings: 1
+	Immobile:
+		OccupiesSpace: false
+	HiddenUnderShroud:
+		Type: CenterPosition
+	MapEditorData:
+		Categories: Decoration
+
+# ---------------------------------------------------------------------
+# Tous les sous-marins peuvent être révélés par le Radar blink.
+# ---------------------------------------------------------------------
+^Submarine:
+	ExternalCondition@SONAR:
+		Condition: sonar
+	Cloak:
+		PauseOnCondition: cloak-force-disabled || sonar
+
+MSUB:
+	Cloak:
+		PauseOnCondition: cloak-force-disabled || sonar
+
+SS:
+	Cloak:
+		PauseOnCondition: cloak-force-disabled || sonar
+
+# ---------------------------------------------------------------------
+# PORTE-DRONE : plateforme navale d'essaims kamikazes. Sans arme, peu
+# blindé ; il fabrique lui-même, gratuitement, 6 drones à la fois.
+# Le lot suivant n'arrive que 20 s APRÈS LA DESTRUCTION DU 6e DRONE
+# (tant qu'il en reste un seul en vie, rien ne se régénère).
+# Clic droit sur un véhicule ou un navire ennemi : un drone part.
+# Logique dans DroneCarrier.cs.
+# ---------------------------------------------------------------------
+PORTE.DRONE:
+	Inherits: ^Ship
+	RenderSprites:
+		Image: portedrone
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Boat
+		BuildPaletteOrder: 45
+		Prerequisites: ~ships.australouis, dome, ~techlevel.medium
+		Description: Plateforme de drones kamikazes, sans arme.\nFabrique gratuitement 6 drones ; le lot suivant n'arrive\nque 20 s après la destruction du 6e.\nClic droit sur un ennemi : un drone part à l'attaque.\nAu repos, les drones escortent le navire.\n  Fort contre : véhicules, navires\n  Faible contre : sous-marins, aviation, navires s'il est isolé
+	Selectable:
+		Class: portedrone
+		DecorationBounds: 1877, 1877
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: Porte-Drone
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 50000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 20
+		Speed: 71
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	DroneCarrier:
+		Drone: drone.essaim
+		BatchSize: 6
+		RegenDelay: 500
+		ReadyTextNotification: Porte-Drone : nouveau lot de 6 drones prêt.
+	WithDronePipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+# Drone d'essaim : le Moustique, fabriqué par le Porte-Drone (gratuit,
+# introuvable dans la barre de construction). Au repos, il attaque ce
+# qui passe à sa portée sans quitter l'escorte.
+DRONE.ESSAIM:
+	Inherits: MOUSTIQUE
+	-Buildable:
+	Valued:
+		Cost: 50
+	Tooltip:
+		Name: Drone d'essaim
+	TooltipDescription:
+		Description: Drone kamikaze du Porte-Drone.\nPlonge sur un véhicule ou un navire.
+	UpdatesPlayerStatistics:
+		AddToArmyValue: false
+	-MustBeDestroyed:
+	AutoTarget:
+		InitialStance: Defend
+		InitialStanceAI: AttackAnything
+
+# ---------------------------------------------------------------------
+# Southern Cross : porte-avions australouisien (règles communes et armes :
+# common/porte-avions.yaml). 5 avions à bord, soute de 15 places,
+# nuées de 16 missiles à tête chercheuse contre les unités à 26 cases.
+# Sprite : celui du Porta Aguila, en attendant un modèle propre.
+# ---------------------------------------------------------------------
+PORTE.AVIONS.AUS:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	RenderSprites:
+		Image: porte.avions.aus
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Boat
+		BuildPaletteOrder: 50
+		Prerequisites: ~ships.australouis, atek, ~techlevel.high
+		Description: Porte-avions et base mobile. 5 avions à bord\n(Albatros, Warthog et avions alliés ;\nclic droit d'un avion dessus pour l'apponter).\nSoute de 15 places (fantassin ou véhicule : 1 place).\nDéploiement (F) : décollage des avions prêts,\net débarquement des troupes s'il touche la côte.\nArmement : défense antiaérienne, missiles mer-mer, canons mer-sol\net nuées de 16 missiles à tête chercheuse contre les unités, à 26 cases.\nChantier de construction mobile (rayon de 8 cases).\nRemplace le centre technique ou le dôme radar détruit.\nRépare et réarme en 4 s toute unité à bord.\n  Faible contre : sous-marins\n  Requiert : centre technique
+	Selectable:
+		Class: porte.avions.aus
+		Bounds: 2560, 2560
+		DecorationBounds: 3072, 3072
+	Valued:
+		Cost: 3250
+	Tooltip:
+		Name: Porte-avions Southern Cross
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 85000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 64
+		TurnSpeed: 8
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	AircraftCarrier:
+		MaxAircraft: 5
+	Cargo:
+		Types: Infantry, Vehicle, Char
+		MaxWeight: 15
+		EjectOnDeath: false
+		BeforeUnloadDelay: 4
+		AfterUnloadDelay: 8
+	WithCargoPipsDecoration:
+		PipCount: 15

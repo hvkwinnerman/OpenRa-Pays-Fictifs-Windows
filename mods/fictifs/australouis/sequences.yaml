@@ -1,0 +1,298 @@
+# =====================================================================
+# AUSTRALOUIS — séquences de l'aviation
+# Sprites « HD » rendus en 3D par tools/sprites_hd.py (modèles dans
+# tools/modeles/australouis.py) : 32 orientations, icône 64 × 48.
+# =====================================================================
+
+albatros:
+	idle:
+		Filename: fictifs|bits/albatros.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/albatrosicon.png
+
+# Warthog : A-10 de la carte WW3 (sprite d'origine, à la demande).
+warthog:
+	idle:
+		Filename: fictifs|bits/a10.shp
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/a10icon.shp
+
+manta:
+	idle:
+		Filename: fictifs|bits/manta.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/mantaicon.png
+
+# Baleine : corps rendu en 3D, rotors animés de Red Alert (hélicoptère Chinook).
+baleine:
+	idle:
+		Filename: fictifs|bits/baleine.png
+		Facings: 32
+	rotor:
+		Filename: lrotor.shp
+		Length: 4
+	rotor2:
+		Filename: rrotor.shp
+		Length: 4
+	slow-rotor:
+		Filename: lrotor.shp
+		Start: 4
+		Length: 8
+	slow-rotor2:
+		Filename: rrotor.shp
+		Start: 4
+		Length: 8
+	icon:
+		Filename: fictifs|bits/baleineicon.png
+
+moustique:
+	idle:
+		Filename: fictifs|bits/moustique.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/moustiqueicon.png
+
+cormoran:
+	idle:
+		Filename: fictifs|bits/cormoran.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/cormoranicon.png
+
+# ---------------------------------------------------------------------
+# Marine, forces terrestres, bâtiments
+# ---------------------------------------------------------------------
+
+# Mothership, L-0U15, sous-marin ICBM, Porte-Drone : rendus en 3D par
+# tools/sprites_hd.py. Île et remous : tools/sprites.py.
+l0u15:
+	idle:
+		Filename: fictifs|bits/l0u15.png
+		Facings: 32
+	turret:
+		Filename: fictifs|bits/l0u15.png
+		Start: 32
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/l0u15icon.png
+
+sousmarin.icbm:
+	idle:
+		Filename: fictifs|bits/sousmarin.icbm.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/sousmarin.icbmicon.png
+
+mothership:
+	idle:
+		Filename: fictifs|bits/mothership.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/mothershipicon.png
+
+ile:
+	idle:
+		Filename: fictifs|bits/ile.png
+		ZOffset: -12288
+
+ile.emergence:
+	idle:
+		Filename: fictifs|bits/ileemergence.png
+		Length: 4
+		Tick: 300
+		ZOffset: -12288
+
+chantier.avance:
+	Inherits: syrd
+	Defaults:
+		Filename: fictifs|bits/chantier.avance.png
+	idle:
+		Filename: fictifs|bits/chantier.avance.png
+		Length: 8
+		Tick: 120
+	damaged-idle:
+		Filename: fictifs|bits/chantier.avance.png
+		Start: 8
+		Length: 8
+		Tick: 120
+	make:
+		Filename: fictifs|bits/chantier.avance.png
+		Start: 16
+		Length: 12
+		Tick: 60
+	icon:
+		Filename: fictifs|bits/chantier.avanceicon.png
+
+# Centrale d'enrichissement : usine industrielle de la carte WW3.
+centrale.enrichissement:
+	Defaults:
+		Filename: fictifs|bits/centrale.enrichissement.png
+	idle:
+		Length: 4
+		Tick: 200
+	damaged-idle:
+		Start: 4
+		Length: 4
+		Tick: 200
+	make:
+		Start: 8
+		Length: 12
+		Tick: 60
+	dead:
+		Start: 4
+		Tick: 800
+	bib:
+		Filename: bib2.tem
+		TilesetFilenames:
+			SNOW: bib2.sno
+			DESERT: bib2.des
+		Length: *
+	icon:
+		Filename: fictifs|bits/centrale.enrichissementicon.png
+
+# Cheaper : rendu en 3D par tools/sprites_hd.py (caisse puis tourelle).
+cheaper:
+	idle:
+		Filename: fictifs|bits/cheaper.png
+		Facings: 32
+	turret:
+		Filename: fictifs|bits/cheaper.png
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire2.shp
+		Length: 2
+	icon:
+		Filename: fictifs|bits/cheapericon.png
+
+# Révolutionnaire : le général de Red Alert, parachute du fusilier.
+revolutionnaire:
+	Inherits: gnrl
+	stand2:
+		Filename: gnrl.shp
+		Facings: 8
+	idle2:
+		Filename: gnrl.shp
+		Start: 184
+		Length: 26
+		Tick: 120
+	parachute:
+		Filename: e1.shp
+		Start: 377
+	icon:
+		Filename: fictifs|bits/revolutionnaireicon.png
+
+australouis-powers:
+	raffinerieboost:
+		Filename: fictifs|bits/raffinerieboosticon.png
+	radarblink:
+		Filename: fictifs|bits/radarblinkicon.png
+	tsunami:
+		Filename: fictifs|bits/tsunamiicon.png
+
+# Engineered Tsunami : crêtes (4 formes × 4 images) le long du front de la
+# vague, puis écume (même découpage) qui traîne derrière. Générés par tools/sprites.py.
+tsunami:
+	crest:
+		Filename: fictifs|bits/tsunami.png
+		Length: 16
+		ZOffset: 1023
+	foam:
+		Filename: fictifs|bits/tsunamiecume.png
+		Length: 16
+		ZOffset: 1000
+
+# Porte-Drone : rendu en 3D par tools/sprites_hd.py.
+portedrone:
+	idle:
+		Filename: fictifs|bits/portedrone.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/portedroneicon.png
+
+# Rendu 3D par tools/sprites_hd.py (modèles : tools/modeles/batiments.py).
+base.aeronavale:
+	Inherits: afld
+	Defaults:
+		Filename: fictifs|bits/base.aeronavale.png
+	idle:
+		Filename: fictifs|bits/base.aeronavale.png
+		Length: 8
+		Tick: 120
+	damaged-idle:
+		Filename: fictifs|bits/base.aeronavale.png
+		Start: 8
+		Length: 8
+		Tick: 120
+	active:
+		Filename: fictifs|bits/base.aeronavale.png
+		Length: 8
+		Tick: 60
+	damaged-active:
+		Filename: fictifs|bits/base.aeronavale.png
+		Start: 8
+		Length: 8
+		Tick: 60
+	make:
+		Filename: fictifs|bits/base.aeronavale.png
+		Start: 16
+		Length: 12
+		Tick: 60
+	icon:
+		Filename: fictifs|bits/base.aeronavaleicon.png
+
+# Gare portuaire tournée (australouis/gare-portuaire.yaml)
+gare.portuaire.n:
+	Defaults:
+		Filename: fictifs|bits/gare.portuaire.n.png
+		ZOffset: 512
+	idle:
+		Length: 1
+	damaged-idle:
+		Start: 1
+		Length: 1
+	make:
+		Start: 2
+		Length: 12
+		Tick: 60
+
+# Gare portuaire tournée (australouis/gare-portuaire.yaml)
+gare.portuaire.e:
+	Defaults:
+		Filename: fictifs|bits/gare.portuaire.e.png
+		ZOffset: -1024
+	idle:
+		Length: 1
+	damaged-idle:
+		Start: 1
+		Length: 1
+	make:
+		Start: 2
+		Length: 12
+		Tick: 60
+
+# Gare portuaire tournée (australouis/gare-portuaire.yaml)
+gare.portuaire.o:
+	Defaults:
+		Filename: fictifs|bits/gare.portuaire.o.png
+		ZOffset: -1024
+	idle:
+		Length: 1
+	damaged-idle:
+		Start: 1
+		Length: 1
+	make:
+		Start: 2
+		Length: 12
+		Tick: 60
+
+# Porte-avions Southern Cross : sprite du Porta Aguila (provisoire).
+porte.avions.aus:
+	idle:
+		Filename: fictifs|bits/porta.aguila.png
+		Facings: 32
+	icon:
+		Filename: fictifs|bits/porta.aguilaicon.png

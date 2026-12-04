@@ -1,0 +1,273 @@
+# =====================================================================
+# RUBÉNIE — intelligence artificielle
+# Les listes de types (défenses, usines, avions, navires, protection)
+# partagées sont dans common/ia.yaml ; ici, ce qui est propre à la Rubénie.
+#
+# Volontairement laissés aux joueurs humains :
+#  - le Tunnelier (l'IA ne sait pas débarquer ses troupes) ;
+#  - le porte-avions (l'IA ne sait pas y faire apponter ses avions) ;
+#  - l'avion de reconnaissance (sans arme, inutile dans une escadrille) ;
+#  - l'Opération Taupe (pouvoir à deux clics) ;
+#  - tranchées vides et artillerie côtière (l'IA ne les garnit ni ne les place utilement).
+# =====================================================================
+
+Player:
+	BaseBuilderBotModuleCA@rush:
+		BuildingLimits:
+			qg.rub: 1
+			centre.logistique: 2
+		BuildingFractions:
+			qg.rub: 1
+			centre.logistique: 3
+			bunker.rub: 7
+			casemate.at: 7
+			tourelle.aa: 5
+			sam.rub: 3
+	BaseBuilderBotModuleCA@normal:
+		BuildingLimits:
+			qg.rub: 1
+			centre.logistique: 2
+			base.aerienne: 4
+			chantier.rub: 1
+		BuildingFractions:
+			qg.rub: 1
+			centre.logistique: 3
+			base.aerienne: 4
+			chantier.rub: 1
+			bunker.rub: 7
+			casemate.at: 7
+			tourelle.aa: 5
+			sam.rub: 2
+	BaseBuilderBotModuleCA@turtle:
+		BuildingLimits:
+			qg.rub: 1
+			centre.logistique: 3
+			base.aerienne: 4
+			chantier.rub: 1
+		BuildingFractions:
+			qg.rub: 1
+			centre.logistique: 4
+			base.aerienne: 2
+			chantier.rub: 1
+			bunker.rub: 12
+			casemate.at: 12
+			tourelle.aa: 6
+			sam.rub: 5
+	BaseBuilderBotModuleCA@naval:
+		BuildingLimits:
+			qg.rub: 1
+			centre.logistique: 2
+			base.aerienne: 8
+			chantier.rub: 1
+		BuildingFractions:
+			qg.rub: 1
+			centre.logistique: 3
+			base.aerienne: 20
+			chantier.rub: 1
+			bunker.rub: 12
+			casemate.at: 12
+			tourelle.aa: 5
+			sam.rub: 5
+	UnitBuilderBotModuleCA@rush:
+		UnitsToBuild:
+			bastion: 8
+			fusilier: 65
+			grenadier: 20
+			chasseur.at: 30
+			eclaireur: 5
+			second.galactique: 5
+			reco.rub: 15
+			vehicule.logistique: 10
+			ravitailleur: 10
+			contreattaque: 45
+			sicatient: 50
+			forteresse: 20
+			aa.rub: 25
+			canon.auto: 20
+			lrm: 15
+			artillerie.lourde: 10
+			lancemissile: 10
+		UnitLimits:
+			eclaireur: 2
+			vehicule.logistique: 2
+			ravitailleur: 2
+			reco.rub: 4
+			aa.rub: 6
+			artillerie.lourde: 3
+	UnitBuilderBotModuleCA@normal:
+		UnitsToBuild:
+			bastion: 10
+			fusilier: 65
+			grenadier: 20
+			chasseur.at: 30
+			eclaireur: 5
+			second.galactique: 5
+			reco.rub: 15
+			vehicule.logistique: 10
+			ravitailleur: 10
+			contreattaque: 45
+			sicatient: 50
+			forteresse: 20
+			aa.rub: 25
+			canon.auto: 20
+			lrm: 15
+			artillerie.lourde: 10
+			lancemissile: 10
+			chasseur.poly: 30
+			intercepteur: 20
+			avion.attaque: 25
+			escorteur: 10
+			fregate: 10
+			sous.marin: 10
+		UnitLimits:
+			eclaireur: 2
+			vehicule.logistique: 2
+			ravitailleur: 2
+			reco.rub: 4
+			aa.rub: 6
+			artillerie.lourde: 3
+	UnitBuilderBotModuleCA@turtle:
+		UnitsToBuild:
+			bastion: 15
+			fusilier: 65
+			grenadier: 20
+			chasseur.at: 30
+			eclaireur: 5
+			second.galactique: 5
+			reco.rub: 15
+			vehicule.logistique: 10
+			ravitailleur: 10
+			contreattaque: 45
+			sicatient: 50
+			forteresse: 20
+			aa.rub: 25
+			canon.auto: 20
+			lrm: 15
+			artillerie.lourde: 10
+			lancemissile: 10
+			chasseur.poly: 30
+			intercepteur: 20
+			avion.attaque: 25
+			escorteur: 10
+			fregate: 10
+			sous.marin: 10
+		UnitLimits:
+			eclaireur: 2
+			vehicule.logistique: 2
+			ravitailleur: 2
+			reco.rub: 4
+			aa.rub: 6
+			artillerie.lourde: 3
+	UnitBuilderBotModuleCA@naval:
+		UnitsToBuild:
+			chasseur.poly: 30
+			intercepteur: 20
+			avion.attaque: 25
+			escorteur: 30
+			fregate: 20
+			sous.marin: 20
+	# --- Desperate AI : tout le roster, aviation et marine renforcées ----------
+	BaseBuilderBotModuleCA@desperate:
+		BuildingLimits:
+			qg.rub: 1
+			centre.logistique: 3
+			base.aerienne: 6
+			chantier.rub: 3
+		BuildingFractions:
+			qg.rub: 1
+			centre.logistique: 4
+			base.aerienne: 8
+			chantier.rub: 4
+			bunker.rub: 6
+			casemate.at: 6
+			tourelle.aa: 6
+			sam.rub: 3
+	UnitBuilderBotModuleCA@desperate:
+		UnitsToBuild:
+			bastion: 15
+			fusilier: 55
+			grenadier: 25
+			chasseur.at: 35
+			eclaireur: 5
+			second.galactique: 5
+			reco.rub: 15
+			vehicule.logistique: 10
+			ravitailleur: 10
+			contreattaque: 55
+			sicatient: 60
+			forteresse: 30
+			aa.rub: 25
+			canon.auto: 20
+			lrm: 25
+			artillerie.lourde: 15
+			lancemissile: 15
+			chasseur.poly: 40
+			intercepteur: 30
+			avion.attaque: 40
+			escorteur: 20
+			fregate: 20
+			sous.marin: 15
+		UnitLimits:
+			eclaireur: 2
+			vehicule.logistique: 2
+			ravitailleur: 3
+			reco.rub: 5
+			aa.rub: 8
+			artillerie.lourde: 5
+	# Pouvoirs du QG que l'IA sait utiliser.
+	SupportPowerBotModule:
+		Decisions:
+			rubenieeclair:
+				OrderName: RubenieEclair
+				MinimumAttractiveness: 8
+				Consideration@1:
+					Against: Ally
+					Types: GroundActor
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Enemy
+					Types: GroundActor, Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+			rubeniemobilisation:
+				OrderName: RubenieMobilisation
+				MinimumAttractiveness: 8
+				Consideration@1:
+					Against: Ally
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: GroundActor
+					Attractiveness: 2
+					TargetMetric: None
+					CheckRadius: 8c0
+			rubenieprecision:
+				OrderName: RubeniePrecision
+				MinimumAttractiveness: 1500
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 1c0
+				Consideration@2:
+					Against: Ally
+					Types: GroundActor, WaterActor, Structure
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 2c0
+			rubeniesuperiorite:
+				OrderName: RubenieSuperiorite
+				MinimumAttractiveness: 2
+				Consideration@1:
+					Against: Enemy
+					Types: AirborneActor
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 10c0
