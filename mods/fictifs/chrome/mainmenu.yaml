@@ -17,7 +17,7 @@ Container@MAINMENU:
 			Height: WINDOW_BOTTOM + 30
 		Container@MOD_UPDATE:
 			Logic: ModUpdateLogic
-				Repository: elielbarbucovantes-source/paysfictifs-travaux
+				Repository: hvkwinnerman/OpenRa-Pays-Fictifs-Windows
 				Branch: main
 			X: 20
 			Y: 20

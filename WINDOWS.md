@@ -4,7 +4,7 @@ Ce guide complète la section « Installation rapide » du [README](README.md). 
 
 ## Démarrage (quick start)
 
-1. Télécharger le ZIP Windows précompilé depuis la page Releases : `https://github.com/elielbarbucovantes-source/paysfictifs-travaux/releases`. À défaut, cloner ce dépôt (`git clone …`).
+1. Télécharger le dépôt : bouton vert **Code** → **Download ZIP** sur `https://github.com/hvkwinnerman/OpenRa-Pays-Fictifs-Windows`, ou le cloner (`git clone https://github.com/hvkwinnerman/OpenRa-Pays-Fictifs-Windows.git`).
 2. Décompresser l'archive dans un dossier ordinaire. Les accents et les espaces sont acceptés, par exemple `C:\Utilisateurs\Élodie\Mes documents\Pays fictifs`.
 3. Double-cliquer sur **JOUER.bat**. La première exécution prépare tout, puis ouvre le jeu.
 
@@ -70,6 +70,6 @@ Le pare-feu Windows peut afficher une demande « Autoriser l'accès » : cocher 
 
 **« Écran noir / pas de son »** — Mettre à jour les pilotes graphiques et audio, puis relancer avec `launch-game.cmd --debug` ; joindre les logs.
 
-**« Comment jouer à deux ? »** — Suivre la section « Jouer en ligne avec un ami (ZeroTier) » du README. Les deux joueurs doivent avoir exactement la même version du mod.
+**« Comment jouer à deux ? »** — Suivre la section « Jouer en ligne avec un ami (ZeroTier) » du README. Installer ZeroTier : [page officielle](https://www.zerotier.com/download/) ou [installateur Windows direct (MSI)](https://download.zerotier.com/dist/ZeroTier%20One.msi) ; gérer le réseau sur [my.zerotier.com](https://my.zerotier.com/). Les deux joueurs doivent avoir exactement la même version du mod.
 
 **« Puis-je mettre à jour seulement le moteur ? »** — Non : il est épinglé à `release-20231010` pour garantir la compatibilité du `package format` Mix et des règles du mod.

@@ -104,11 +104,18 @@ L'icône en haut à gauche (pièces et flèche) ouvre un petit panneau : choisir
 
 Option de partie **Files de production** : *Normale* (une file par type, comme Red Alert) ou *Multi-file* (chaque usine a sa propre file, comme Combined Arms). En multi-file, chaque chantier de construction et chaque porte-avions a aussi ses propres files Bâtiments et Défenses : plusieurs bâtiments se construisent en parallèle.
 
-## Installation
+## Installation (Windows)
 
-### Installation rapide (Windows — 2 minutes)
+Ce dépôt contient uniquement les fichiers nécessaires pour jouer sur **Windows**.
 
-1. Télécharger le ZIP Windows précompilé sur la page Releases : `https://github.com/elielbarbucovantes-source/paysfictifs-travaux/releases` (ou cloner ce dépôt).
+### Installation rapide (2 minutes)
+
+1. Télécharger le dépôt : bouton vert **Code** → **Download ZIP** sur `https://github.com/hvkwinnerman/OpenRa-Pays-Fictifs-Windows`, ou cloner :
+
+```sh
+git clone https://github.com/hvkwinnerman/OpenRa-Pays-Fictifs-Windows.git
+```
+
 2. Décompresser dans un dossier — les accents et les espaces dans le chemin sont acceptés.
 3. Double-cliquer sur **JOUER.bat**. C'est tout.
 
@@ -116,37 +123,18 @@ Option de partie **Files de production** : *Normale* (une file par type, comme R
 
 Pour préparer le jeu sans le lancer, double-cliquer sur **INSTALL.bat**. Dépannage : [WINDOWS.md](WINDOWS.md).
 
-Prérequis (Linux) : `git`, `make`, `curl`, `unzip` et le [SDK .NET 6](https://dotnet.microsoft.com/download/dotnet/6.0). Avec seulement .NET 8, exporter `DOTNET_ROLL_FORWARD=LatestMajor`.
-
-```sh
-git clone https://github.com/elielbarbucovantes-source/paysfictifs-travaux.git
-cd paysfictifs-travaux
-make              # télécharge le moteur OpenRA (release-20231010) et compile le mod
-./launch-game.sh
-```
-
-Sous Windows : voir « Installation rapide » ci-dessus. En manuel : `make.cmd` puis `launch-game.cmd`.
-
-Sous macOS : une seule commande dans le Terminal installe tout (outils Apple, .NET 8, le mod dans `~/PaysFictifs`) et crée **Jouer Pays fictifs** sur le Bureau :
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/elielbarbucovantes-source/paysfictifs-travaux/main/installer-mac.sh | bash
-```
-
-Ensuite, double-cliquer sur **Jouer Pays fictifs** pour jouer.
-
-Lancer avec `./jouer.sh` plutôt que `./launch-game.sh` (Linux et macOS) : à chaque lancement, le script récupère la dernière version publiée sur GitHub, recompile si besoin, ouvre une fois le pare-feu à ZeroTier (mot de passe administrateur demandé), puis lance le jeu.
-
-Sans git : bouton vert « Code » → « Download ZIP » sur la page GitHub, décompresser, puis `make` et `./launch-game.sh` dans le dossier.
-
-Au premier lancement, le jeu propose de télécharger les fichiers d'origine de Red Alert (version gratuite de 2008) : choisir « Quick Install ».
+Installation manuelle : `make.cmd` puis `launch-game.cmd` dans le dossier du mod.
 
 ## Jouer en ligne avec un ami (ZeroTier)
 
-1. Installer [ZeroTier](https://www.zerotier.com/download/) tous les deux et rejoindre le même réseau. Sur my.zerotier.com, cocher **Auth** pour les deux machines. Sur Mac, autoriser l'extension réseau de ZeroTier dans les Réglages Système.
-2. Lancer le jeu avec `jouer.sh` (ou **Jouer Pays fictifs** sur Mac) : il se met à jour tout seul, donc les deux joueurs ont la même version.
-3. L'hôte va dans **Multijoueur** → **Create**. Son adresse ZeroTier s'affiche, avec un bouton **Copier mon adresse**. Il l'envoie à l'autre joueur.
-4. L'autre joueur colle l'adresse dans le champ à côté de **Rejoindre mon ami** dans l'écran Multijoueur, puis clique sur le bouton. L'adresse est mémorisée pour les fois suivantes.
+1. Installer ZeroTier sur **les deux PC** :
+   - Page officielle (toutes plateformes) : https://www.zerotier.com/download/
+   - Windows — installateur direct (MSI) : https://download.zerotier.com/dist/ZeroTier%20One.msi
+   - macOS — installateur direct (PKG) : https://download.zerotier.com/dist/ZeroTier%20One.pkg
+2. Créer ou rejoindre le même réseau sur https://my.zerotier.com/, puis cocher **Auth** pour les deux machines. Sur Mac, autoriser l'extension réseau de ZeroTier dans les Réglages Système.
+3. Lancer le jeu avec **JOUER.bat** : il recompile si besoin, donc les deux joueurs ont la même version.
+4. L'hôte va dans **Multijoueur** → **Create**. Son adresse ZeroTier s'affiche, avec un bouton **Copier mon adresse**. Il l'envoie à l'autre joueur.
+5. L'autre joueur colle l'adresse dans le champ à côté de **Rejoindre mon ami** dans l'écran Multijoueur, puis clique sur le bouton. L'adresse est mémorisée pour les fois suivantes.
 
 Cartes générées ou personnelles : elles ne sont pas sur le Resource Center d'OpenRA, alors l'hôte les partage lui-même. Quand l'hôte choisit une telle carte, le jeu de l'autre joueur la télécharge tout seul chez lui (port 1235, ouvert par le jeu de l'hôte pendant qu'il héberge) et l'enregistre dans ses Custom Maps.
 
@@ -159,7 +147,7 @@ Si un joueur est déconnecté en cours de partie, une IA de l'hôte prend aussit
 3. L'hôte clique sur **Reprendre une partie** (au-dessus de l'aperçu de la carte) et choisit la partie interrompue dans la liste (ses dernières parties en ligne, d'après leurs replays).
 4. Chacun retrouve sa place, son pays et son équipe ; les réglages sont verrouillés (changer de carte annule la reprise). Prêt, puis lancer : la partie est rejouée en accéléré jusqu'au moment où elle s'est arrêtée, puis continue normalement.
 
-Un joueur qui ne revient pas garde sa place, jouée par l'IA de l'hôte. La reprise ne marche qu'avec la même version du mod que la partie interrompue : ne pas publier de mise à jour entre les deux. Diagnostic : `./utility.sh --test-reprise <replay>` montre ce que le serveur rejouerait.
+Un joueur qui ne revient pas garde sa place, jouée par l'IA de l'hôte. La reprise ne marche qu'avec la même version du mod que la partie interrompue : ne pas publier de mise à jour entre les deux. Diagnostic : `utility.cmd --test-reprise <replay>` montre ce que le serveur rejouerait.
 
 La version du mod contient le commit installé (`release-20231010+8f4e95b`, par exemple). Si les deux joueurs n'ont pas la même, la connexion est refusée avec un message qui demande de se mettre à jour, au lieu d'une désynchronisation en cours de partie. Les sauvegardes et les replays sont rangés par version : ceux d'une ancienne version n'apparaissent plus après une mise à jour (ils ne se rejoueraient de toute façon pas correctement avec des règles différentes).
 
@@ -205,7 +193,7 @@ Dans le sélecteur de cartes (lobby d'escarmouche ou de partie en réseau), le b
 
 Différence avec le playtest : quand on clique sur **Jouer cette carte**, la carte est enregistrée comme un fichier `.oramap` dans le dossier des cartes de l'utilisateur (`maps/ra/release-20231010/aleatoire-…oramap`). Elle apparaît ensuite dans l'onglet **Custom Maps**, et on peut la rejouer, la partager ou l'ouvrir dans l'éditeur comme n'importe quelle autre carte.
 
-Pour tester sans lancer le jeu : `./utility.sh --generate-random-maps 20 /tmp/cartes` génère 20 cartes avec des réglages au hasard, puis les enregistre avec leur aperçu.
+Pour tester sans lancer le jeu : `utility.cmd --generate-random-maps 20 cartes` génère 20 cartes avec des réglages au hasard, puis les enregistre avec leur aperçu.
 
 ## Organisation
 
@@ -218,16 +206,17 @@ Pour tester sans lancer le jeu : `./utility.sh --generate-random-maps 20 /tmp/ca
 | `OpenRA.Mods.Fictifs/` | Code C# : Aguila Gate et Opération Taupe, Aguila Bridge, ordres prioritaires, vulnérabilité après largage, Tunnelier, Mobilisation défensive, Supériorité aérienne, écopage et brouillard du Cormoran, îles du Mothership, révolution, Radar blink |
 | `mods/fictifs/mapgen/` | Réglages du générateur de cartes aléatoires, pinceaux de tuiles des tilesets, sélecteur de cartes et panneau du générateur |
 | `OpenRA.Mods.Fictifs/MapGen/` | Générateur de cartes aléatoires rétroporté d'OpenRA (playtest-20260222) |
-| `tools/` | Scripts Python qui génèrent drapeaux, icônes et sprites (`sprites_hd.py` : sprites « HD » rendus en 3D à partir des modèles de `tools/modeles/`, avec le moteur `rendu3d.py`) |
+
+Ce dépôt Windows ne contient pas les scripts de développement (rendu 3D des sprites, génération des cartes du monde, outils de packaging) : seuls les fichiers nécessaires pour installer et jouer sur Windows sont conservés.
 
 ## Crédits
 
 - Mod : Leile.
-- Les unités, fantassins, défenses et bâtiments propres aux trois pays sont modélisés en 3D et rendus en sprites au format Red Alert par `tools/sprites_hd.py` (Python et Pillow uniquement) : `python3 tools/sprites_hd.py [nom …]`.
+- Les unités, fantassins, défenses et bâtiments propres aux trois pays sont modélisés en 3D et rendus en sprites au format Red Alert par les scripts de rendu 3D du projet.
 - Sprites repris pour les unités qui n'ont pas encore leur modèle 3D : drones, pont et plusieurs véhicules (Leclerc, PzH, M777, Katioucha, obusier, Kouznetsov, dépôt « pionnier » ; Su-33, F-22, A-10, Battle Fortress, destroyer et sous-marin de la carte WW3) repris du mod « Mod moderne » (ratc) de Leile.
 - Sprites du tireur d'élite, du B-2, du bombardier tactique, du Kirov et des bombes : carte « Europe: WW3 » de Trump, H, Therapist, Leile, Ruben et d'autres ; merci à Frenzy, Widow, Pinkthoth, SirCake, MedalMonkey, Inq8, Zypres et bien d'autres pour les graphismes, le code et l'aide.
 - Générateur de cartes aléatoires : code et données d'[OpenRA](https://github.com/OpenRA/OpenRA) (playtest-20260222, licence GPL v3) par les développeurs et contributeurs d'OpenRA, adaptés au moteur release-20231010.
-- Régions du monde réel du générateur (`mods/fictifs/mapgen/monde/`, produites par `tools/monde.py`) : côtes et lacs de [Natural Earth](https://www.naturalearthdata.com/) (domaine public) ; relief des [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) d'AWS (SRTM, GMTED2010, ETOPO1 et autres sources publiques, voir leur page d'attribution).
+- Régions du monde réel du générateur (`mods/fictifs/mapgen/monde/`) : côtes et lacs de [Natural Earth](https://www.naturalearthdata.com/) (domaine public) ; relief des [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) d'AWS (SRTM, GMTED2010, ETOPO1 et autres sources publiques, voir leur page d'attribution).
 - Intelligence artificielle : modules d'IA de [Combined Arms](https://github.com/Inq8/CAmod) 1.08.2 (licence GPL v3) par Inq8 et les développeurs de Combined Arms, adaptés au moteur release-20231010.
 - Basé sur l'[OpenRA Mod SDK](https://github.com/OpenRA/OpenRAModSDK).
 
