@@ -1,25 +1,88 @@
-﻿# Mise à jour du mod depuis GitHub (Windows), lancée par le bouton
+# Mise à jour du mod depuis GitHub (Windows), lancée par le bouton
 # « Mettre à jour » du menu principal (ou à la main).
-#   update.ps1 [pid du jeu à attendre] [dépôt owner/nom] [branche]
+#   update.ps1 [pid du jeu à attendre] [dépôt owner/nom] [branche] [dossier du mod]
 # Attend la fermeture du jeu, récupère la dernière version (git pull, ou
 # le ZIP de GitHub pour une installation sans git), recompile, relance.
-param([string]$GamePid, [string]$Repo, [string]$Branch = "main")
+param([string]$GamePid, [string]$Repo, [string]$Branch = "main", [string]$Root)
 
-Set-Location $PSScriptRoot
-Start-Transcript -Path "update.log" | Out-Null
+$ErrorActionPreference = "Continue"
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13 } catch { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 }
+
+# Se relancer depuis %TEMP% pour pouvoir mettre à jour update.ps1 lui-même.
+$self = $MyInvocation.MyCommand.Path
+$tempSelf = Join-Path $env:TEMP "paysfictifs-update.ps1"
+$isTemp = $false
+try { $isTemp = $self -and ((Split-Path -Parent $self) -ieq $env:TEMP) } catch { }
+if (-not $isTemp -and $self) {
+	$resolved = $Root
+	if (-not $resolved -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot "mod.config"))) { $resolved = $PSScriptRoot }
+	try {
+		Copy-Item -LiteralPath $self -Destination $tempSelf -Force
+		& powershell -NoProfile -ExecutionPolicy Bypass -File $tempSelf $GamePid $Repo $Branch $resolved
+		exit $LASTEXITCODE
+	} catch {
+		# Si la copie échoue, on continue depuis l'emplacement actuel.
+	}
+}
+
+# Résoudre le dossier du mod.
+$resolvedRoot = $null
+if ($Root -and (Test-Path -LiteralPath (Join-Path $Root "mod.config"))) {
+	$resolvedRoot = (Resolve-Path -LiteralPath $Root).Path
+} elseif (Test-Path -LiteralPath (Join-Path $PSScriptRoot "mod.config")) {
+	$resolvedRoot = $PSScriptRoot
+} else {
+	foreach ($candidate in @(
+		"C:\Users\Nathan\Documents\openRa Projet Eliel\paysfictifs-travaux-main (1)\paysfictifs-travaux-main",
+		"C:\Users\Nathan\Desktop\openRa Projet Eliel\paysfictifs-travaux-main (1)\paysfictifs-travaux-main",
+		"C:\Users\Nathan\Documents\GitHub\OpenRa-Pays-Fictifs-Windows"
+	)) {
+		if (Test-Path -LiteralPath (Join-Path $candidate "mod.config")) { $resolvedRoot = $candidate; break }
+	}
+}
+
+if (-not $resolvedRoot) {
+	Write-Host "Échec de la mise à jour : dossier du mod introuvable."
+	exit 1
+}
+
+Set-Location -LiteralPath $resolvedRoot
+Start-Transcript -Path "update.log" -Append | Out-Null
 
 $ok = "Mise à jour installée"
 $result = $ok
 
 try
 {
-	if (-not $Repo)
-	{
-		$url = git config --get remote.origin.url 2>$null
-		if ($url) { $Repo = ($url -replace '.*github.com[:/]', '') -replace '\.git$', '' }
+	# Trouver git (souvent absent du PATH quand le jeu lance le script).
+	$gitExe = $null
+	$gitCmd = Get-Command git -ErrorAction SilentlyContinue
+	if ($gitCmd) { $gitExe = $gitCmd.Source }
+	if (-not $gitExe) {
+		foreach ($cand in @(
+			"$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe",
+			"$env:ProgramFiles\Git\cmd\git.exe",
+			"$env:ProgramFiles(x86)\Git\cmd\git.exe"
+		)) {
+			$found = Get-Item $cand -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+			if ($found) { $gitExe = $found.FullName; break }
+		}
 	}
 
+	if (-not $Repo)
+	{
+		$url = $null
+		if ($gitExe -and (Test-Path ".git")) {
+			$prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+			$url = (& $gitExe config --get remote.origin.url 2>$null | Select-Object -First 1)
+			$ErrorActionPreference = $prev
+		}
+		if ($url) { $Repo = (($url -replace '.*github.com[:/]', '') -replace '\.git$', '').Trim() }
+	}
+	if (-not $Repo) { $Repo = "hvkwinnerman/OpenRa-Pays-Fictifs-Windows" }
+
 	Write-Host "== Mise à jour de $Repo ($Branch)"
+	Write-Host "Dossier: $resolvedRoot"
 
 	if ($GamePid)
 	{
@@ -38,10 +101,18 @@ try
 
 	if (-not $env:DOTNET_ROLL_FORWARD) { $env:DOTNET_ROLL_FORWARD = "LatestMajor" }
 
-	if ($result -eq $ok -and (Test-Path ".git") -and (Get-Command git -ErrorAction SilentlyContinue))
+	if ($result -eq $ok -and (Test-Path ".git") -and $gitExe)
 	{
-		git pull --ff-only --autostash origin $Branch
-		if ($LASTEXITCODE -ne 0) { $result = "Échec de la mise à jour (git pull), voir update.log" }
+		Write-Host "Git: $gitExe"
+		# IMPORTANT (PowerShell 5.1) : les messages git sur stderr (progression, rebase auto,
+		# warnings CRLF) ne doivent PAS faire échouer la mise à jour. On ne se fie qu'au code de sortie.
+		$prevEAP = $ErrorActionPreference
+		$ErrorActionPreference = "Continue"
+		$gitOut = & $gitExe pull --ff-only --autostash origin $Branch 2>&1
+		$gitExit = $LASTEXITCODE
+		$ErrorActionPreference = $prevEAP
+		$gitOut | ForEach-Object { Write-Host $_ }
+		if ($gitExit -ne 0) { $result = "Échec de la mise à jour (git pull), voir update.log" }
 	}
 	elseif ($result -eq $ok -and $Repo)
 	{
@@ -51,38 +122,36 @@ try
 		{
 			$headers = @{ "Accept" = "application/vnd.github.sha"; "User-Agent" = "OpenRA-mod-updater" }
 
-			# PowerShell 5.1 renvoie un tableau d'octets pour ce type de réponse :
-			# il faut le décoder avant d'appeler Trim(), sinon toute la mise à jour échoue.
-			$shaResponse = Invoke-WebRequest -UseBasicParsing -Headers $headers "https://api.github.com/repos/$Repo/commits/$Branch"
+			$shaUrl = "https://api.github.com/repos/$Repo/commits/$Branch"
+			$shaResponse = Invoke-WebRequest -UseBasicParsing -Headers $headers $shaUrl
 			if ($shaResponse.Content -is [byte[]])
 				{ $sha = [Text.Encoding]::UTF8.GetString($shaResponse.Content).Trim() }
 			else
 				{ $sha = ([string]$shaResponse.Content).Trim() }
 
-			Invoke-WebRequest -UseBasicParsing "https://github.com/$Repo/archive/refs/heads/$Branch.zip" -OutFile "$tmp\mod.zip"
-			Expand-Archive "$tmp\mod.zip" -DestinationPath $tmp
+			$zipUrl = "https://codeload.github.com/$Repo/zip/refs/heads/$Branch"
+			Write-Host "Téléchargement: $zipUrl"
+			Invoke-WebRequest -UseBasicParsing -Headers @{ "User-Agent" = "OpenRA-mod-updater" } $zipUrl -OutFile "$tmp\mod.zip"
+			Expand-Archive -LiteralPath "$tmp\mod.zip" -DestinationPath $tmp
 
 			$src = Get-ChildItem $tmp -Directory | Where-Object { Test-Path "$($_.FullName)\mods\fictifs\mod.yaml" } | Select-Object -First 1
 			if (-not $src) { throw "Archive GitHub invalide : mods/fictifs/mod.yaml introuvable." }
 
-			# Remplace entièrement le contenu du mod : un fichier supprimé sur GitHub ne doit
-			# pas rester ici, sinon l'empreinte de version diffère des autres joueurs.
+			# Remplace entièrement le contenu du mod.
 			foreach ($d in @("mods\fictifs", "OpenRA.Mods.Fictifs"))
 			{
 				if (Test-Path $d) { Remove-Item -Recurse -Force $d }
 			}
 
-			# Le moteur est une dépendance gérée par make.ps1 : ne jamais l'écraser avec
-			# l'archive GitHub (cela écraserait les correctifs locaux et les binaires).
-			# Les scripts racine corrigés localement sont aussi protégés : ils ne font pas
-			# partie de l'empreinte du mod et ne doivent pas être remplacés par l'archive.
+			# Ne jamais écraser le moteur ni les outils de build/launch Windows.
+			# update.ps1/update.sh sont volontairement mis à jour aussi (ce script tourne depuis %TEMP%).
 			$excluded = @(
 				"engine", "engine_temp", "bin", "obj", ".git",
 				"update.log", "update-result.txt", "user.config", ".version-commit",
-				"update.ps1", "update.sh", "make.ps1", "make.cmd", "INSTALL.bat",
+				"make.ps1", "make.cmd", "INSTALL.bat",
 				"JOUER.bat", "jouer.sh", "launch-game.cmd", "launch-game.sh",
 				"launch-dedicated.cmd", "launch-dedicated.sh", "utility.cmd", "utility.sh",
-				"WINDOWS.md"
+				"WINDOWS.md", "mod.config"
 			)
 			foreach ($item in (Get-ChildItem -LiteralPath $src.FullName -Force))
 			{
@@ -117,7 +186,8 @@ try
 catch
 {
 	Write-Host $_
-	$result = "Échec de la mise à jour, voir update.log"
+	Write-Host ($_ | Format-List * -Force | Out-String)
+	$result = "Échec de la mise à jour : $($_.Exception.Message)"
 }
 finally
 {
@@ -126,6 +196,5 @@ finally
 	Stop-Transcript | Out-Null
 }
 
-# Ne relancer le jeu que si la mise à jour et la compilation ont réussi :
-# sinon on relançait l'ancienne DLL avec les nouveaux fichiers (plantage au démarrage).
+# Ne relancer le jeu que si la mise à jour et la compilation ont réussi.
 if ($result -eq $ok -and $GamePid) { Start-Process ".\launch-game.cmd" }

@@ -164,16 +164,25 @@ namespace OpenRA.Mods.Fictifs.Widgets.Logic
 				ProcessStartInfo psi;
 				if (Platform.CurrentPlatform == PlatformType.Windows)
 				{
+					// Copier le script dans le dossier temporaire avant de le lancer :
+					// ça évite de verrouiller update.ps1 dans le dossier du jeu, et ça
+					// permet à la mise à jour de remplacer update.ps1 par la nouvelle version.
+					var script = Path.Combine(root, "update.ps1");
+					var tempScript = Path.Combine(Path.GetTempPath(), "paysfictifs-update.ps1");
+					File.Copy(script, tempScript, true);
+
 					// Fenêtre de console visible : on suit la mise à jour.
-					psi = new ProcessStartInfo("cmd.exe") { UseShellExecute = false };
-					foreach (var a in new[] { "/c", "start", "Mise à jour", "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-						"-File", Path.Combine(root, "update.ps1"), pid, repository, branch })
+					// On passe aussi le dossier du mod (-Root) pour que le script fonctionne
+					// même lorsqu'il est copié dans %TEMP%.
+					psi = new ProcessStartInfo("powershell") { UseShellExecute = true, WorkingDirectory = root };
+					foreach (var a in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", tempScript,
+						pid, repository, branch, root })
 						psi.ArgumentList.Add(a);
 				}
 				else
 				{
 					// nohup : le script survit à la fermeture du jeu.
-					psi = new ProcessStartInfo("/bin/sh") { UseShellExecute = false };
+					psi = new ProcessStartInfo("/bin/sh") { UseShellExecute = false, WorkingDirectory = root };
 					psi.ArgumentList.Add("-c");
 					psi.ArgumentList.Add("nohup /bin/bash ./update.sh \"$0\" \"$1\" \"$2\" > update.log 2>&1 &");
 					psi.ArgumentList.Add(pid);
@@ -181,7 +190,6 @@ namespace OpenRA.Mods.Fictifs.Widgets.Logic
 					psi.ArgumentList.Add(branch);
 				}
 
-				psi.WorkingDirectory = root;
 				Process.Start(psi);
 				Game.Exit();
 			}
